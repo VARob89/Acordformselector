@@ -108,45 +108,105 @@
 
   <div id="steps"></div>
   <div id="result"></div>
-  
-<div id="copyBoard" style="display:none; margin-top:20px; border:1px solid #c99a3e; border-radius:14px; padding:16px;">
-  <h3>Copy Board - ACORD 28</h3>
-  <p style="font-size:13px;">Tap Copy, then paste into your official ACORD form in Epic / AMS360 / fillable PDF.</p>
+  <script>
+function getVal(id) {
+  var el = document.getElementById(id);
+  if (!el) return '';
+  return el.value.trim();
+}
 
-  <p><strong>Property Description:</strong></p>
-  <div id="copyProperty" style="background:#f5f1e7; padding:10px; border-radius:8px;">Building is a 28 Unit Residential Condominium Building located at 123 Main Street Boston MA 02116.</div>
-  <button onclick="copyText('copyProperty')">Copy Property Description</button>
+function copyText(id) {
+  var text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(function() {
+    alert('Copied - now paste into your ACORD form');
+  });
+}
 
-  <p style="margin-top:16px;"><strong>Coverage Summary:</strong></p>
-  <div id="copyCoverage" style="background:#f5f1e7; padding:10px; border-radius:8px; white-space:pre-line;">Building - $12,500,000 - Replacement Cost - 90% Coinsurance
-Business Personal Property - $250,000 - Replacement Cost - 90% Coinsurance
-Business Income - Actual Loss Sustained - Extra Expense Included
-Deductible: $10,000 - Causes of Loss: Special Form
-Ordinance or Law - Included - Coverage A, B, C - $250,000
-Terrorism: Verify with carrier - not stated on Dec Page - See endorsement schedule
-Fungi / Mold / Bacteria: Limited coverage - verify endorsement for limit</div>
-  <button onclick="copyText('copyCoverage')">Copy Coverage Summary</button>
+function buildCopyBoard() {
+  var insured = getVal('inInsured');
+  var units = getVal('inUnits');
+  var useType = getVal('inUse');
+  var address = getVal('inAddress');
+  var bldg = getVal('inBldg');
+  var val = getVal('inVal');
+  var coins = getVal('inCoins');
+  var bpp = getVal('inBPP');
+  var bi = getVal('inBI');
+  var ded = getVal('inDed');
+  var causes = getVal('inCauses');
+  var terr = getVal('inTerr');
+  var fungi = getVal('inFungi');
+  var lender = getVal('inLender');
+  var lenderAddr = getVal('inLenderAddr');
+  var loan = getVal('inLoan');
+  var unitOwner = getVal('inUnitOwner');
+  var unitNum = getVal('inUnitNum');
 
-  <p style="margin-top:16px;"><strong>Lender Block:</strong></p>
-  <div id="copyLender" style="background:#f5f1e7; padding:10px; border-radius:8px; white-space:pre-line;">First National Bank, ISAOA
-456 Lender Way
-Worcester, MA 01608
-Interest: Lender's Loss Payable</div>
-  <button onclick="copyText('copyLender')">Copy Lender Block</button>
+  // Property Description - Number + Use + Address
+  var propDesc = '';
+  if (units && useType) {
+    propDesc = 'Building is a ' + units + ' Unit ' + useType + ' located at ' + address + '.';
+  } else {
+    propDesc = 'Building located at ' + address + '.';
+  }
+  // If Single Family, fix the wording
+  if (useType === 'Single Family Residential Home') {
+    propDesc = 'Single Family Residential Home located at ' + address + '.';
+  }
 
-  <p style="margin-top:16px;"><strong>Remarks - If For Specific Unit:</strong></p>
-  <div id="copyRemarks" style="background:#f5f1e7; padding:10px; border-radius:8px;">Certificate issued for Arnold Palmer for unit #28 located at 123 Main Street Boston MA 02116</div>
-  <button onclick="copyText('copyRemarks')">Copy Remarks</button>
+  // Coverage
+  var coinsText = '';
+  if (coins) {
+    coinsText = ' - ' + coins + '% Coinsurance';
+  } else {
+    coinsText = ' - Coinsurance: Verify on Dec';
+  }
 
-  <p style="color:#a5432a; margin-top:16px;"><strong>DO NOT PASTE:</strong><br>
-  Do NOT paste the RCE - RCE is carrier proprietary<br>
-  Do NOT paste "All Risk" - paste "Special Form"<br>
-  Do NOT state Terrorism or Fungi limits unless verified on endorsement</p>
-</div>
+  var terrText = '';
+  if (terr === 'verify') {
+    terrText = 'Terrorism: Verify with carrier - not stated on Dec Page - See endorsement schedule';
+  } else if (terr === 'included') {
+    terrText = 'Terrorism: Included - See Terrorism Endorsement';
+  } else {
+    terrText = 'Terrorism: Excluded - See Terrorism Endorsement';
+  }
 
-  <div class="reset-row" id="resetRow" style="display:none;">
-    <button class="reset" id="resetBtn">Start over</button>
-  </div>
+  var fungiText = '';
+  if (fungi === 'verify') {
+    fungiText = 'Fungi / Mold / Bacteria: Limited coverage - verify endorsement for limit';
+  } else {
+    fungiText = 'Fungi / Mold / Bacteria: Limited Coverage - ' + fungi + ' Sublimit - See Fungi Endorsement';
+  }
+
+  var coverage = 'Building - $' + bldg + ' - ' + val + coinsText + '\n' +
+    'Business Personal Property - $' + bpp + ' - ' + val + coinsText + '\n' +
+    'Business Income - ' + bi + ' - Extra Expense Included\n' +
+    'Deductible: $' + ded + ' - Causes of Loss: ' + causes + '\n' +
+    'Ordinance or Law - Included - Coverage A, B, C\n' +
+    terrText + '\n' +
+    fungiText;
+
+  // Lender - Loan # only if provided
+  var lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nInterest: Lender Loss Payable';
+  if (loan) {
+    lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nLoan #: ' + loan + '\nInterest: Lender Loss Payable';
+  }
+
+  // Remarks - only if unit owner entered
+  var remarks = 'No unit-specific remarks - Certificate for whole building.';
+  if (unitOwner && unitNum) {
+    remarks = 'Certificate issued for ' + unitOwner + ' for unit #' + unitNum + ' located at ' + address;
+  }
+
+  document.getElementById('outProperty').innerText = propDesc;
+  document.getElementById('outCoverage').innerText = coverage;
+  document.getElementById('outLender').innerText = lenderBlock;
+  document.getElementById('outRemarks').innerText = remarks;
+  document.getElementById('copyBoardOutput').style.display = 'block';
+}
+</script>
+</body>
+
 </div>
 
 <script>
@@ -844,6 +904,103 @@ function copyText(id) {
 }
 function showCopyBoard() {
   document.getElementById('copyBoard').style.display = 'block';
+}
+</script>
+  <script>
+function getVal(id) {
+  var el = document.getElementById(id);
+  if (!el) return '';
+  return el.value.trim();
+}
+
+function copyText(id) {
+  var text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(function() {
+    alert('Copied - now paste into your ACORD form');
+  });
+}
+
+function buildCopyBoard() {
+  var insured = getVal('inInsured');
+  var units = getVal('inUnits');
+  var useType = getVal('inUse');
+  var address = getVal('inAddress');
+  var bldg = getVal('inBldg');
+  var val = getVal('inVal');
+  var coins = getVal('inCoins');
+  var bpp = getVal('inBPP');
+  var bi = getVal('inBI');
+  var ded = getVal('inDed');
+  var causes = getVal('inCauses');
+  var terr = getVal('inTerr');
+  var fungi = getVal('inFungi');
+  var lender = getVal('inLender');
+  var lenderAddr = getVal('inLenderAddr');
+  var loan = getVal('inLoan');
+  var unitOwner = getVal('inUnitOwner');
+  var unitNum = getVal('inUnitNum');
+
+  // Property Description - Number + Use + Address
+  var propDesc = '';
+  if (units && useType) {
+    propDesc = 'Building is a ' + units + ' Unit ' + useType + ' located at ' + address + '.';
+  } else {
+    propDesc = 'Building located at ' + address + '.';
+  }
+  // If Single Family, fix the wording
+  if (useType === 'Single Family Residential Home') {
+    propDesc = 'Single Family Residential Home located at ' + address + '.';
+  }
+
+  // Coverage
+  var coinsText = '';
+  if (coins) {
+    coinsText = ' - ' + coins + '% Coinsurance';
+  } else {
+    coinsText = ' - Coinsurance: Verify on Dec';
+  }
+
+  var terrText = '';
+  if (terr === 'verify') {
+    terrText = 'Terrorism: Verify with carrier - not stated on Dec Page - See endorsement schedule';
+  } else if (terr === 'included') {
+    terrText = 'Terrorism: Included - See Terrorism Endorsement';
+  } else {
+    terrText = 'Terrorism: Excluded - See Terrorism Endorsement';
+  }
+
+  var fungiText = '';
+  if (fungi === 'verify') {
+    fungiText = 'Fungi / Mold / Bacteria: Limited coverage - verify endorsement for limit';
+  } else {
+    fungiText = 'Fungi / Mold / Bacteria: Limited Coverage - ' + fungi + ' Sublimit - See Fungi Endorsement';
+  }
+
+  var coverage = 'Building - $' + bldg + ' - ' + val + coinsText + '\n' +
+    'Business Personal Property - $' + bpp + ' - ' + val + coinsText + '\n' +
+    'Business Income - ' + bi + ' - Extra Expense Included\n' +
+    'Deductible: $' + ded + ' - Causes of Loss: ' + causes + '\n' +
+    'Ordinance or Law - Included - Coverage A, B, C\n' +
+    terrText + '\n' +
+    fungiText;
+
+  // Lender - Loan # only if provided
+  var lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nInterest: Lender Loss Payable';
+  if (loan) {
+    lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nLoan #: ' + loan + '\nInterest: Lender Loss Payable';
+  }
+
+  // Remarks - only if unit owner entered
+  var remarks = 'No unit-specific remarks - Certificate for whole building.';
+  if (unitOwner && unitNum) {
+    remarks = 'Certificate issued for ' + unitOwner + ' for unit #' + unitNum + ' located at ' + address;
+  }
+
+  document.getElementById('outProperty').innerText = propDesc;
+  document.getElementById('outCoverage').innerText = coverage;
+  document.getElementById('outLender').innerText = lenderBlock;
+  document.getElementById('outRemarks').innerText = remarks;
+  document.getElementById('copyBoardOutput').style.display = 'block';
 }
 </script>
 </body>
