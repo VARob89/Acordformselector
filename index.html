@@ -102,110 +102,123 @@
       <li><b>AI / WOS boxes.</b> Only check the Additional Insured or Waiver of Subrogation boxes on a certificate when the holder is individually scheduled on the policy or endorsement. If their status comes only from a blanket AI/WOS endorsement, leave those boxes unchecked.</li>
       <li><b>Replacement Cost Estimator requests.</b> If a lender asks for the RCE itself, or asks to confirm the property is insured to 100% of replacement cost, don&apos;t disclose the estimator. Respond that the building is insured to 100% of replacement cost as calculated by the carrier - the RCE is the carrier&apos;s proprietary information.</li>
       <li><b>Listing endorsements.</b> When a certificate or evidence form calls for endorsements to be listed, list only the exact form name, number, and edition date. Don&apos;t paraphrase or add wording that isn&apos;t specifically printed on the policy without underwriter approval.</li>
-      <li><b>Multi-line certificates and client privacy.</b> A single ACORD 25 can show GL, Auto, Umbrella/Excess, and Workers&apos; Comp together. If the request doesn&apos;t say which lines the client wants shown, confirm with the client before issuing - don&apos;t disclose coverage lines they didn&apos;t ask to have shared.</li>
+   <li><b>Multi-line certificates and client privacy.</b> A single ACORD 25 can show GL, Auto, Umbrella/Excess, and Workers&apos; Comp together. If the request doesn&apos;t say which lines the client wants shown, confirm with the client before issuing - don&apos;t disclose coverage lines they didn&apos;t ask to have shared.</li>
     </ul>
   </div>
 
   <div id="steps"></div>
   <div id="result"></div>
-  <script>
-function getVal(id) {
-  var el = document.getElementById(id);
-  if (!el) return '';
-  return el.value.trim();
-}
 
-function copyText(id) {
-  var text = document.getElementById(id).innerText;
-  navigator.clipboard.writeText(text).then(function() {
-    alert('Copied - now paste into your ACORD form');
-  });
-}
+  <div id="copyBoardForm" style="margin-top:20px; border:1px solid #c99a3e; border-radius:14px; padding:16px;">
+    <h3>Fill Once - Then Copy & Paste Into ACORD 28</h3>
+    <p style="font-size:13px;">Fill from Dec Page. Do not guess Coinsurance or Valuation.</p>
 
-function buildCopyBoard() {
-  var insured = getVal('inInsured');
-  var units = getVal('inUnits');
-  var useType = getVal('inUse');
-  var address = getVal('inAddress');
-  var bldg = getVal('inBldg');
-  var val = getVal('inVal');
-  var coins = getVal('inCoins');
-  var bpp = getVal('inBPP');
-  var bi = getVal('inBI');
-  var ded = getVal('inDed');
-  var causes = getVal('inCauses');
-  var terr = getVal('inTerr');
-  var fungi = getVal('inFungi');
-  var lender = getVal('inLender');
-  var lenderAddr = getVal('inLenderAddr');
-  var loan = getVal('inLoan');
-  var unitOwner = getVal('inUnitOwner');
-  var unitNum = getVal('inUnitNum');
+    <label>Named Insured (exactly as on policy)</label><br>
+    <input id="inInsured" style="width:100%; padding:8px; margin:6px 0;" placeholder="123 Main Street Condominium Trust"><br>
 
-  // Property Description - Number + Use + Address
-  var propDesc = '';
-  if (units && useType) {
-    propDesc = 'Building is a ' + units + ' Unit ' + useType + ' located at ' + address + '.';
-  } else {
-    propDesc = 'Building located at ' + address + '.';
-  }
-  // If Single Family, fix the wording
-  if (useType === 'Single Family Residential Home') {
-    propDesc = 'Single Family Residential Home located at ' + address + '.';
-  }
+    <label>Number of Units</label><br>
+    <input id="inUnits" style="width:100%; padding:8px; margin:6px 0;" placeholder="28"><br>
 
-  // Coverage
-  var coinsText = '';
-  if (coins) {
-    coinsText = ' - ' + coins + '% Coinsurance';
-  } else {
-    coinsText = ' - Coinsurance: Verify on Dec';
-  }
+    <label>Use / Type</label><br>
+    <select id="inUse" style="width:100%; padding:8px; margin:6px 0;">
+      <option>Residential Condominium Building</option>
+      <option>Apartment Building</option>
+      <option>Single Family Residential Home</option>
+      <option>Mixed Use Building</option>
+      <option>Retail Building</option>
+      <option>Office Building</option>
+      <option>Industrial Building</option>
+    </select><br>
 
-  var terrText = '';
-  if (terr === 'verify') {
-    terrText = 'Terrorism: Verify with carrier - not stated on Dec Page - See endorsement schedule';
-  } else if (terr === 'included') {
-    terrText = 'Terrorism: Included - See Terrorism Endorsement';
-  } else {
-    terrText = 'Terrorism: Excluded - See Terrorism Endorsement';
-  }
+    <label>Property Address</label><br>
+    <input id="inAddress" style="width:100%; padding:8px; margin:6px 0;" placeholder="123 Main Street Boston MA 02116"><br>
 
-  var fungiText = '';
-  if (fungi === 'verify') {
-    fungiText = 'Fungi / Mold / Bacteria: Limited coverage - verify endorsement for limit';
-  } else {
-    fungiText = 'Fungi / Mold / Bacteria: Limited Coverage - ' + fungi + ' Sublimit - See Fungi Endorsement';
-  }
+    <label>Building Limit</label><br>
+    <input id="inBldg" style="width:100%; padding:8px; margin:6px 0;" placeholder="12500000"><br>
 
-  var coverage = 'Building - $' + bldg + ' - ' + val + coinsText + '\n' +
-    'Business Personal Property - $' + bpp + ' - ' + val + coinsText + '\n' +
-    'Business Income - ' + bi + ' - Extra Expense Included\n' +
-    'Deductible: $' + ded + ' - Causes of Loss: ' + causes + '\n' +
-    'Ordinance or Law - Included - Coverage A, B, C\n' +
-    terrText + '\n' +
-    fungiText;
+    <label>Valuation</label><br>
+    <select id="inVal" style="width:100%; padding:8px; margin:6px 0;">
+      <option>Replacement Cost</option>
+      <option>Actual Cash Value</option>
+    </select><br>
 
-  // Lender - Loan # only if provided
-  var lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nInterest: Lender Loss Payable';
-  if (loan) {
-    lenderBlock = lender + ', ISAOA\n' + lenderAddr + '\nLoan #: ' + loan + '\nInterest: Lender Loss Payable';
-  }
+    <label>Coinsurance % - Leave blank if not on Dec</label><br>
+    <input id="inCoins" style="width:100%; padding:8px; margin:6px 0;" placeholder="90"><br>
 
-  // Remarks - only if unit owner entered
-  var remarks = 'No unit-specific remarks - Certificate for whole building.';
-  if (unitOwner && unitNum) {
-    remarks = 'Certificate issued for ' + unitOwner + ' for unit #' + unitNum + ' located at ' + address;
-  }
+    <label>BPP Limit</label><br>
+    <input id="inBPP" style="width:100%; padding:8px; margin:6px 0;" placeholder="250000"><br>
 
-  document.getElementById('outProperty').innerText = propDesc;
-  document.getElementById('outCoverage').innerText = coverage;
-  document.getElementById('outLender').innerText = lenderBlock;
-  document.getElementById('outRemarks').innerText = remarks;
-  document.getElementById('copyBoardOutput').style.display = 'block';
-}
-</script>
-</body>
+    <label>Business Income</label><br>
+    <select id="inBI" style="width:100%; padding:8px; margin:6px 0;">
+      <option>Actual Loss Sustained</option>
+      <option>500000</option>
+      <option>Not Covered</option>
+    </select><br>
+
+    <label>Deductible</label><br>
+    <input id="inDed" style="width:100%; padding:8px; margin:6px 0;" placeholder="10000"><br>
+
+    <label>Causes of Loss</label><br>
+    <select id="inCauses" style="width:100%; padding:8px; margin:6px 0;">
+      <option>Special Form</option>
+      <option>Broad Form</option>
+      <option>Basic Form</option>
+    </select><br>
+
+    <label>Terrorism</label><br>
+    <select id="inTerr" style="width:100%; padding:8px; margin:6px 0;">
+      <option value="verify">Not Found on Dec - Verify with carrier</option>
+      <option value="included">Included - Verified on endorsement</option>
+      <option value="excluded">Excluded - Verified on endorsement</option>
+    </select><br>
+
+    <label>Fungi / Mold</label><br>
+    <select id="inFungi" style="width:100%; padding:8px; margin:6px 0;">
+      <option value="verify">Not Found on Dec - Verify endorsement</option>
+      <option value="15000">Limited Coverage - 15000 Sublimit</option>
+      <option value="10000">Limited Coverage - 10000 Sublimit</option>
+    </select><br>
+
+    <label>Lender Name</label><br>
+    <input id="inLender" style="width:100%; padding:8px; margin:6px 0;" placeholder="First National Bank"><br>
+
+    <label>Lender Address</label><br>
+    <input id="inLenderAddr" style="width:100%; padding:8px; margin:6px 0;" placeholder="456 Lender Way Worcester, MA 01608"><br>
+
+    <label>Loan # - Leave blank if lender did not provide</label><br>
+    <input id="inLoan" style="width:100%; padding:8px; margin:6px 0;" placeholder=""><br>
+
+    <label>Specific Unit? If for one unit owner, enter name + unit # - Leave blank if for whole building</label><br>
+    <input id="inUnitOwner" style="width:100%; padding:8px; margin:6px 0;" placeholder="Arnold Palmer"><br>
+    <input id="inUnitNum" style="width:100%; padding:8px; margin:6px 0;" placeholder="28"><br>
+
+    <button onclick="buildCopyBoard()" style="width:100%; padding:12px; margin-top:12px; background:#c99a3e; border:none; border-radius:8px; font-weight:bold;">Generate Copy Board</button>
+  </div>
+
+  <div id="copyBoardOutput" style="display:none; margin-top:20px; border:1px solid #c99a3e; border-radius:14px; padding:16px;">
+    <h3>Copy Board - ACORD 28</h3>
+
+    <p><strong>Property Description:</strong></p>
+    <div id="outProperty" style="background:#f5f1e7; padding:10px; border-radius:8px;"></div>
+    <button onclick="copyText('outProperty')">Copy Property Description</button>
+
+    <p style="margin-top:16px;"><strong>Coverage Summary:</strong></p>
+    <div id="outCoverage" style="background:#f5f1e7; padding:10px; border-radius:8px; white-space:pre-line;"></div>
+    <button onclick="copyText('outCoverage')">Copy Coverage Summary</button>
+
+    <p style="margin-top:16px;"><strong>Lender Block:</strong></p>
+    <div id="outLender" style="background:#f5f1e7; padding:10px; border-radius:8px; white-space:pre-line;"></div>
+    <button onclick="copyText('outLender')">Copy Lender Block</button>
+
+    <p style="margin-top:16px;"><strong>Remarks:</strong></p>
+    <div id="outRemarks" style="background:#f5f1e7; padding:10px; border-radius:8px;"></div>
+    <button onclick="copyText('outRemarks')">Copy Remarks</button>
+
+    <p style="color:#a5432a; margin-top:16px;"><strong>DO NOT PASTE:</strong><br>
+    Do NOT paste the RCE - RCE is carrier proprietary<br>
+    Do NOT paste All Risk - paste Special Form<br>
+      Do NOT state Terrorism or Fungi limits unless verified on endorsement</p>
+  </div>
 
 </div>
 
@@ -213,6 +226,7 @@ function buildCopyBoard() {
 const state = { line: null, bound: null, coverage: null, requester: null, marketType: null };
 
 const lineOptions = [
+
   { key: "personal", t: "Personal Lines", d: "Homeowners, auto, umbrella, etc." },
   { key: "commercial", t: "Commercial Lines", d: "GL, commercial property, WC, etc." }
 ];
@@ -883,41 +897,19 @@ function renderResult() {
   note.appendChild(el("h3", null, "Why"));
   note.appendChild(el("p", null, r.note));
   card.appendChild(note);
-  if (r.directives && r.directives.length) {
-    const ul = el("ul", "directives");
-    r.directives.forEach(d => ul.appendChild(el("li", null, d)));
-    card.appendChild(ul);
-  }
-  if (r.flag) { card.appendChild(el("div", "flag", r.flag)); }
-  resultEl.appendChild(card);
-}
-document.getElementById("resetBtn").addEventListener("click", () => {
-  state.line = null; state.bound = null; state.coverage = null; state.requester = null; state.marketType = null; render();
-});
-render();
-  <script>
-function copyText(id) {
-  var text = document.getElementById(id).innerText;
-  navigator.clipboard.writeText(text).then(function() {
+navigator.clipboard.writeText(text).then(function() {
     alert("Copied - now paste into your ACORD form");
   });
 }
+
 function showCopyBoard() {
-  document.getElementById('copyBoard').style.display = 'block';
+  document.getElementById('copyBoardForm').style.display = 'block';
 }
-</script>
-  <script>
+
 function getVal(id) {
   var el = document.getElementById(id);
   if (!el) return '';
   return el.value.trim();
-}
-
-function copyText(id) {
-  var text = document.getElementById(id).innerText;
-  navigator.clipboard.writeText(text).then(function() {
-    alert('Copied - now paste into your ACORD form');
-  });
 }
 
 function buildCopyBoard() {
@@ -997,14 +989,13 @@ function buildCopyBoard() {
   }
 
   document.getElementById('outProperty').innerText = propDesc;
-  document.getElementById('outCoverage').innerText = coverage;
+    document.getElementById('outCoverage').innerText = coverage;
   document.getElementById('outLender').innerText = lenderBlock;
   document.getElementById('outRemarks').innerText = remarks;
   document.getElementById('copyBoardOutput').style.display = 'block';
 }
 </script>
-</body>
-  </script>
+
 <footer style="text-align:center; margin-top:20px; color:#888; font-size:12px;">
     Copyright © 2026 Robert W. Hebert. All Rights Reserved.<br>
     <span style="font-size:0.85em; opacity:0.8;">App built with AI coding assistance. All insurance content and practice notes authored by Robert W. Hebert.</span>
